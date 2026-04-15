@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ plan.trip_title or 'Travel Itinerary' }}</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --orange: #d29922;
+      --red: #f85149;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 { color: var(--accent); font-size: 1.8rem; margin-bottom: 0.5rem; }
+    h2 { color: var(--green); font-size: 1.3rem; margin: 2rem 0 0.8rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    h3 { color: var(--text); font-size: 1.1rem; margin: 1rem 0 0.5rem; }
+    .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+    .meta span { margin-right: 1.5rem; }
+    .narrative { font-style: italic; color: var(--muted); margin-bottom: 1rem; padding: 0.8rem; background: var(--surface); border-left: 3px solid var(--accent); border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 0.5rem 0 1.5rem; }
+    th, td { text-align: left; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+    tr:hover td { background: var(--surface); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+    .badge-visit { background: rgba(63,185,80,0.15); color: var(--green); }
+    .badge-travel { background: rgba(88,166,255,0.15); color: var(--accent); }
+    .badge-meal { background: rgba(210,153,34,0.15); color: var(--orange); }
+    .cost-box { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.2rem; margin: 1.5rem 0; }
+    .cost-row { display: flex; justify-content: space-between; padding: 0.3rem 0; }
+    .cost-total { font-weight: 700; color: var(--accent); border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 0.5rem; }
+    .tips { list-style: none; padding: 0; }
+    .tips li { padding: 0.3rem 0; font-size: 0.85rem; }
+    .tips li::before { content: "→ "; color: var(--green); font-weight: 700; }
+    .warnings li::before { content: "⚠ "; color: var(--red); }
+    .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; text-align: center; }
+    @media print {
+      body { background: white; color: #222; padding: 1rem; }
+      .badge-visit { background: #e6f4ea; color: #137333; }
+      .badge-travel { background: #e8f0fe; color: #1a73e8; }
+      h1, h2 { color: #333; }
+    }
+  </style>
+</head>
+<body>
+  <h1>{{ plan.trip_title or 'Travel Itinerary' }}</h1>
+  <div class="meta">
+    <span>📍 {{ plan.destination }}</span>
+    <span>📅 {{ plan.travel_dates }}</span>
+    <span>👥 {{ plan.num_travelers }} travelers</span>
+  </div>
+
+  {% for day in plan.day_summaries %}
+  <h2>{{ day.day_label | replace('_', ' ') | title }}</h2>
+
+  {% if day.narrative %}
+  <div class="narrative">{{ day.narrative }}</div>
+  {% endif %}
+
+  {% if day.schedule %}
+  <table>
+    <thead>
+      <tr><th>Time</th><th>Type</th><th>Location</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      {% for block in day.schedule %}
+      <tr>
+        <td>{{ block.time_start }} – {{ block.time_end }}</td>
+        <td>
+          {% if block.activity_type == 'visit' %}<span class="badge badge-visit">Visit</span>
+          {% elif block.activity_type == 'travel' %}<span class="badge badge-travel">Travel</span>
+          {% elif block.activity_type == 'meal' %}<span class="badge badge-meal">Meal</span>
+          {% else %}<span class="badge">{{ block.activity_type }}</span>{% endif %}
+        </td>
+        <td>{{ block.location_name }}</td>
+        <td>{{ block.notes }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if day.attractions %}
+  <h3>Attractions</h3>
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Category</th><th>Duration</th><th>Cost</th></tr>
+    </thead>
+    <tbody>
+      {% for attr in day.attractions %}
+      <tr>
+        <td><strong>{{ attr.name }}</strong><br><small>{{ attr.description[:100] }}{% if attr.description|length > 100 %}…{% endif %}</small></td>
+        <td>{{ attr.category }}</td>
+        <td>{{ attr.visit_duration_hours }}h</td>
+        <td>${{ '%.0f' | format(attr.estimated_cost_usd) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if day.daily_cost_usd %}
+  <p style="text-align:right; color:var(--muted); font-size:0.85rem;">Day cost: <strong>${{ '%.0f' | format(day.daily_cost_usd) }}</strong></p>
+  {% endif %}
+  {% endfor %}
+
+  <div class="cost-box">
+    <h3>Cost Summary</h3>
+    <div class="cost-row"><span>Total estimated cost</span><span><strong>${{ '%.0f' | format(plan.total_cost_usd) }}</strong></span></div>
+  </div>
+
+  {% if plan.destination_tips %}
+  <h2>Transport & Tips</h2>
+  <ul class="tips">
+    {% for tip in plan.destination_tips %}<li>{{ tip }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if plan.cultural_notes %}
+  <h2>Cultural Notes</h2>
+  <ul class="tips">
+    {% for note in plan.cultural_notes %}<li>{{ note }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if plan.warnings %}
+  <h2>Travel Warnings</h2>
+  <ul class="tips warnings">
+    {% for warn in plan.warnings %}<li>{{ warn }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <div class="footer">
+    Generated by Travel Palantie AI — Multi-Agent Planning System
+  </div>
+</body>
+</html>

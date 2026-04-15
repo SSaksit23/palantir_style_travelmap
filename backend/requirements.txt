@@ -1,0 +1,35 @@
+# Core
+flask>=3.0.0
+flask-cors>=4.0.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+
+# LLM & AI
+openai>=1.30.0
+langgraph>=0.2.0
+langchain-openai>=0.2.0
+langchain-core>=0.3.0
+
+# Vector DB
+qdrant-client>=1.12.0
+
+# Document parsing
+PyMuPDF>=1.24.0
+python-docx>=1.1.0
+langdetect>=1.0.9
+tiktoken>=0.7.0
+
+# Geocoding & search
+geopy>=2.4.0
+exa-py>=1.1.0
+
+# Data validation
+pydantic>=2.0.0
+
+# Export
+jinja2>=3.1.0
+weasyprint>=62.0
+
+# Utilities
+numpy>=1.26.0
+scikit-learn>=1.5.0
